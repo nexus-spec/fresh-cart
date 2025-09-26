@@ -1,0 +1,93 @@
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+
+    console.log('🔧 [DEBUG] Token from URL:', token);
+
+    // Validate token on page load
+    if (token) {
+        // Use absolute path instead of relative
+        fetch('/auth/validate-reset-token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: token.trim() })
+        })
+            .then(response => {
+                console.log('🔧 [DEBUG] Validation response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('🔧 [DEBUG] Validation response data:', data);
+
+                const statusDiv = document.getElementById('tokenStatus');
+                const form = document.getElementById('resetForm');
+
+                if (data.valid) {
+                    statusDiv.innerHTML = '<p class="success">✅ Token is valid. Enter your new password.</p>';
+                    form.style.display = 'block';
+                } else {
+                    statusDiv.innerHTML = '<p class="error">❌ Invalid or expired reset token.</p>';
+                }
+            })
+            .catch(error => {
+                console.error('🔧 [DEBUG] Validation error:', error);
+                document.getElementById('tokenStatus').innerHTML =
+                    '<p class="error">❌ Error validating token</p>';
+            });
+    } else {
+        document.getElementById('tokenStatus').innerHTML =
+            '<p class="error">❌ No reset token provided.</p>';
+    }
+
+    // Handle form submission with absolute path
+    document.getElementById('resetForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (newPassword !== confirmPassword) {
+            alert('Passwords do not match!');
+            return;
+        }
+
+        if (newPassword.length < 6) {
+            alert('Password must be at least 6 characters!');
+            return;
+        }
+
+        const submitButton = document.querySelector('#resetForm button');
+        submitButton.disabled = true;
+        submitButton.textContent = 'Resetting...';
+
+        try {
+            // Use absolute path
+            const response = await fetch('/auth/reset-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token, newPassword })
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                document.getElementById('resultMessage').innerHTML =
+                    '<p class="success">✅ ' + result.message + '</p>';
+                document.getElementById('resetForm').style.display = 'none';
+
+                setTimeout(() => {
+                    window.location.href = '/auth/signin';
+                }, 3000);
+            } else {
+                document.getElementById('resultMessage').innerHTML =
+                    '<p class="error">❌ ' + result.message + '</p>';
+            }
+        } catch (error) {
+            document.getElementById('resultMessage').innerHTML =
+                '<p class="error">❌ Error resetting password</p>';
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Reset Password';
+        }
+    });
+</script>

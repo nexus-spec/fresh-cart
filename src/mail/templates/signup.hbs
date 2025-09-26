@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up - Fresh Cart</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 400px; margin: 50px auto; padding: 20px; }
+        .container { border: 1px solid #ddd; padding: 30px; border-radius: 10px; }
+        input, button { width: 100%; padding: 12px; margin: 10px 0; box-sizing: border-box; }
+        button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+        .error { color: red; margin: 10px 0; }
+        .success { color: green; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛒 Fresh Cart</h1>
+        <h2>Create Account</h2>
+        
+        <form id="signupForm">
+            <input type="text" id="firstName" placeholder="First Name" required>
+            <input type="text" id="lastName" placeholder="Last Name" required>
+            <input type="email" id="email" placeholder="Email" required>
+            <input type="password" id="password" placeholder="Password (min 6 characters)" required minlength="6">
+            <button type="submit">Sign Up</button>
+        </form>
+        
+        <p><a href="./signin">Already have an account? Sign in</a></p>
+        
+        <div id="message"></div>
+    </div>
+
+    <script>
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+            
+            try {
+                const response = await fetch('./signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('message').innerHTML = 
+                        '<p class="success">✅ ' + result.message + ' Check your email for welcome message!</p>';
+                } else {
+                    document.getElementById('message').innerHTML = 
+                        '<p class="error">❌ ' + result.message + '</p>';
+                }
+            } catch (error) {
+                document.getElementById('message').innerHTML = 
+                    '<p class="error">❌ Error creating account</p>';
+            }
+        });
+    </script>
+</body>
+</html>
